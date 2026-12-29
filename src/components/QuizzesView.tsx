@@ -12,29 +12,33 @@ import { QUIZ_QUESTIONS } from '../data/quizzes'
 import type { QuizQuestion } from '../types'
 
 const TOPICS = ['All Topics', 'Government', 'Elections', 'Rights & Law', 'Local Civics', 'Media Literacy']
+const DIFFICULTIES = ['All', 'Easy', 'Medium', 'Hard'] as const
 
 export function QuizzesView() {
   const { recordQuiz, state } = useProgress()
   const [topic, setTopic] = useState('All Topics')
+  const [difficulty, setDifficulty] = useState<(typeof DIFFICULTIES)[number]>('All')
   const [phase, setPhase] = useState<'setup' | 'playing' | 'summary'>('setup')
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
   const [currentIdx, setCurrentIdx] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [answers, setAnswers] = useState<{ q: QuizQuestion; picked: number }[]>([])
 
-  const availableCount = useMemo(
+  const filteredPool = useMemo(
     () =>
-      topic === 'All Topics'
-        ? QUIZ_QUESTIONS.length
-        : QUIZ_QUESTIONS.filter((q) => q.topic === topic).length,
-    [topic],
+      QUIZ_QUESTIONS.filter((q) => {
+        const matchTopic = topic === 'All Topics' || q.topic === topic
+        const matchDiff = difficulty === 'All' || q.difficulty === difficulty
+        return matchTopic && matchDiff
+      }),
+    [topic, difficulty],
   )
 
+  const availableCount = filteredPool.length
+
   const startQuiz = () => {
-    const pool =
-      topic === 'All Topics'
-        ? [...QUIZ_QUESTIONS]
-        : QUIZ_QUESTIONS.filter((q) => q.topic === topic)
+    const pool = [...filteredPool]
+    if (pool.length === 0) return
     // Shuffle simply
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
@@ -285,14 +289,50 @@ export function QuizzesView() {
             })}
           </div>
 
+          <div className="mt-6">
+            <div className="text-xs font-bold tracking-wider text-[#14213D]/55 uppercase dark:text-slate-400">
+              Select Difficulty
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {DIFFICULTIES.map((d) => {
+                const active = difficulty === d
+                const colorClass =
+                  d === 'Easy'
+                    ? 'border-[#2A9D8F]/40 bg-[#2A9D8F]/10 text-[#1B6B61] dark:text-[#6EE7D8]'
+                    : d === 'Medium'
+                      ? 'border-[#E9C46A]/60 bg-[#E9C46A]/20 text-[#8A6100] dark:text-[#E9C46A]'
+                      : d === 'Hard'
+                        ? 'border-red-400/50 bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300'
+                        : 'border-[#14213D]/15 bg-[#F7F5F0]/70 text-[#14213D] dark:border-white/10 dark:bg-slate-800 dark:text-slate-200'
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDifficulty(d)}
+                    className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? 'border-[#14213D] bg-[#14213D] text-white shadow-xs dark:border-[#D95D39] dark:bg-[#D95D39]'
+                        : colorClass
+                    }`}
+                  >
+                    {d}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#14213D]/10 pt-5 dark:border-white/10">
             <div className="text-xs font-semibold text-[#14213D]/65 dark:text-slate-400">
-              Session length: <strong>{Math.min(6, availableCount)} questions</strong> · +20 XP each
+              {availableCount === 0
+                ? 'No questions match this filter.'
+                : `Session length: ${Math.min(6, availableCount)} of ${availableCount} questions · +20 XP each`}
             </div>
             <button
               type="button"
+              disabled={availableCount === 0}
               onClick={startQuiz}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#D95D39] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#B94828]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#D95D39] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#B94828] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Play className="h-4 w-4 fill-current" />
               <span>Start Quiz</span>
