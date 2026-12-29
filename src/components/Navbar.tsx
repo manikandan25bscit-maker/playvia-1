@@ -7,6 +7,7 @@ import {
   HelpCircle,
   Home,
   Landmark,
+  LayoutDashboard,
   LogOut,
   Moon,
   Scale,
@@ -26,6 +27,7 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Home }[] = [
   { id: 'home', label: 'Home', icon: Home },
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'learn', label: 'Learn', icon: BookOpen },
   { id: 'scenarios', label: 'Scenarios', icon: Scale },
   { id: 'quizzes', label: 'Quizzes', icon: HelpCircle },
@@ -175,7 +177,7 @@ export function Navbar({ activeTab, onSelectTab, onOpenBadges }: NavbarProps) {
 
       {/* Mobile Bottom Navigation */}
       <nav className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#14213D]/10 bg-[#F7F5F0]/95 backdrop-blur-md md:hidden dark:border-white/10 dark:bg-[#0B1220]/95">
-        <div className="mx-auto grid max-w-md grid-cols-5 px-2 py-2">
+        <div className="mx-auto grid max-w-md grid-cols-6 px-1 py-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = activeTab === item.id

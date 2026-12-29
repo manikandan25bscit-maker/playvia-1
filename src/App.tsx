@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Landmark } from 'lucide-react'
 import { BadgesModal } from './components/BadgesModal'
+import { DashboardView } from './components/DashboardView'
 import { GlossaryView } from './components/GlossaryView'
 import { HomeView } from './components/HomeView'
 import { LearnView } from './components/LearnView'
@@ -48,6 +49,13 @@ function PlayviaShell() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 sm:py-10">
         {activeTab === 'home' && (
           <HomeView
+            onSelectTab={handleSelectTab}
+            onOpenModule={handleOpenModule}
+            onOpenScenario={handleOpenScenario}
+          />
+        )}
+        {activeTab === 'dashboard' && (
+          <DashboardView
             onSelectTab={handleSelectTab}
             onOpenModule={handleOpenModule}
             onOpenScenario={handleOpenScenario}
