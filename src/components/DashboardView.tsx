@@ -52,6 +52,14 @@ function ProgressRow({
   )
 }
 
+const SAMPLE_LEADERS = [
+  { name: 'Aanya Sharma', xp: 1480, games: 3, streak: 14 },
+  { name: 'Rohan Nair', xp: 1120, games: 3, streak: 9 },
+  { name: 'Meera Iyer', xp: 860, games: 2, streak: 7 },
+  { name: 'Karthik Rao', xp: 640, games: 2, streak: 5 },
+  { name: 'Diya Patel', xp: 410, games: 1, streak: 3 },
+]
+
 export function DashboardView({
   onSelectTab,
   onOpenModule,
@@ -73,6 +81,17 @@ export function DashboardView({
           ) / state.quizHistory.length,
         )
       : 0
+
+  const leaderboard = [
+    ...SAMPLE_LEADERS.map((p) => ({ ...p, isYou: false })),
+    {
+      name: 'You',
+      xp: state.xp,
+      games: state.completedScenarios.length,
+      streak: state.streak,
+      isYou: true,
+    },
+  ].sort((a, b) => b.xp - a.xp)
 
   return (
     <div className="space-y-6 animate-fade-in-up">
@@ -369,6 +388,57 @@ export function DashboardView({
                   <p className="mt-0.5 text-xs leading-relaxed text-[#14213D]/65 dark:text-slate-400">
                     {badge.description}
                   </p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Leaderboard Section */}
+      <div className="rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-slate-900">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Award className="h-5 w-5 text-[#D95D39]" />
+            <h2 className="font-display text-xl font-bold text-[#14213D] dark:text-white">
+              Top Civic Players Leaderboard
+            </h2>
+          </div>
+          <span className="text-xs font-semibold text-[#14213D]/55 dark:text-slate-400">
+            Ranked by XP
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          {leaderboard.map((player, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`
+            return (
+              <div
+                key={player.name}
+                className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm transition ${
+                  player.isYou
+                    ? 'border-[#2A9D8F]/50 bg-[#2A9D8F]/10 font-bold dark:bg-[#2A9D8F]/15'
+                    : 'border-[#14213D]/8 bg-[#F7F5F0]/60 dark:border-white/10 dark:bg-slate-800/70'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-7 text-center text-base font-extrabold">{medal}</span>
+                  <div>
+                    <div className="font-bold text-[#14213D] dark:text-white">
+                      {player.name}
+                      {player.isYou && (
+                        <span className="ml-2 rounded-full bg-[#2A9D8F] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                          YOU
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#14213D]/55 dark:text-slate-400">
+                      {player.games} games · {player.streak}d streak
+                    </div>
+                  </div>
+                </div>
+                <div className="font-display text-base font-bold text-[#D95D39] dark:text-[#E9C46A]">
+                  {player.xp} XP
                 </div>
               </div>
             )
