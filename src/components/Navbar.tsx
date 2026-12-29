@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   Award,
   BookOpen,
@@ -6,12 +7,15 @@ import {
   HelpCircle,
   Home,
   Landmark,
+  LogOut,
   Moon,
   Scale,
   Sun,
   UserPlus,
 } from 'lucide-react'
 import { getCivicRank, useProgress } from '../context/ProgressContext'
+import { getCurrentSession, logoutSession } from '../utils/auth'
+import type { AuthSession } from '../utils/auth'
 import type { NavTab } from '../types'
 
 interface NavbarProps {
@@ -31,6 +35,13 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Home }[] = [
 export function Navbar({ activeTab, onSelectTab, onOpenBadges }: NavbarProps) {
   const { state, toggleDarkMode, unlockedBadges } = useProgress()
   const rank = getCivicRank(state.xp)
+  const [session, setSession] = useState<AuthSession | null>(() => getCurrentSession())
+
+  useEffect(() => {
+    const sync = () => setSession(getCurrentSession())
+    window.addEventListener('playvia-auth-change', sync)
+    return () => window.removeEventListener('playvia-auth-change', sync)
+  }, [])
 
   return (
     <>
@@ -107,14 +118,39 @@ export function Navbar({ activeTab, onSelectTab, onOpenBadges }: NavbarProps) {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => onSelectTab('register')}
-              className="hidden cursor-pointer items-center gap-1.5 rounded-full bg-[#D95D39] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#B94828] sm:flex"
-            >
-              <UserPlus className="h-3.5 w-3.5" />
-              <span>Sign Up</span>
-            </button>
+            {session ? (
+              <div className="hidden items-center gap-1.5 sm:flex">
+                <button
+                  type="button"
+                  onClick={() => onSelectTab('register')}
+                  className="cursor-pointer rounded-full border border-[#2A9D8F]/35 bg-[#2A9D8F]/10 px-3 py-1.5 text-xs font-bold text-[#1B6B61] hover:bg-[#2A9D8F]/20 dark:text-[#6EE7D8]"
+                  title={`Signed in as ${session.user.email}`}
+                >
+                  {session.user.name.split(' ')[0]}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logoutSession()
+                    onSelectTab('home')
+                  }}
+                  aria-label="Log out"
+                  title="Log out"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-red-300/70 bg-red-50 text-red-600 hover:bg-red-100 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onSelectTab('register')}
+                className="hidden cursor-pointer items-center gap-1.5 rounded-full bg-[#D95D39] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#B94828] sm:flex"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Log In</span>
+              </button>
+            )}
 
             <button
               type="button"

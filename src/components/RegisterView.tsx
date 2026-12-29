@@ -7,22 +7,23 @@ import {
   EyeOff,
   Landmark,
   Lock,
+  LogIn,
+  LogOut,
   Mail,
   ShieldCheck,
   User,
 } from 'lucide-react'
+import {
+  getCurrentSession,
+  loginAccount,
+  logoutSession,
+  registerAccount,
+} from '../utils/auth'
+import type { AuthSession } from '../utils/auth'
 
 interface RegisterViewProps {
   onComplete: () => void
 }
-
-interface StoredUser {
-  name: string
-  email: string
-  createdAt: string
-}
-
-const USER_STORAGE_KEY = 'playvia_user_v1'
 
 function getPasswordStrength(password: string): { label: string; color: string; pct: number } {
   if (!password) return { label: '', color: '#94A3B8', pct: 0 }
@@ -39,28 +40,23 @@ function getPasswordStrength(password: string): { label: string; color: string; 
 }
 
 export function RegisterView({ onComplete }: RegisterViewProps) {
+  const [mode, setMode] = useState<'login' | 'register'>('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [registeredUser, setRegisteredUser] = useState<StoredUser | null>(() => {
-    try {
-      const raw = localStorage.getItem(USER_STORAGE_KEY)
-      return raw ? (JSON.parse(raw) as StoredUser) : null
-    } catch {
-      return null
-    }
-  })
+  const [submitting, setSubmitting] = useState(false)
+  const [session, setSession] = useState<AuthSession | null>(() => getCurrentSession())
 
   const strength = getPasswordStrength(password)
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    const trimmedName = name.trim()
+    setError(null)
     const trimmedEmail = email.trim()
 
-    if (trimmedName.length < 2) {
+    if (mode === 'register' && name.trim().length < 2) {
       setError('Please enter your full name (at least 2 characters).')
       return
     }
@@ -73,34 +69,34 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
       return
     }
 
-    setError(null)
-    const user: StoredUser = {
-      name: trimmedName,
-      email: trimmedEmail,
-      createdAt: new Date().toISOString().slice(0, 10),
-    }
+    setSubmitting(true)
     try {
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
-    } catch {
-      // Ignore storage errors
+      const result =
+        mode === 'register'
+          ? await registerAccount(name, trimmedEmail, password)
+          : await loginAccount(trimmedEmail, password)
+
+      if (!result.ok) {
+        setError(result.error)
+      } else {
+        setSession(result.session)
+        setPassword('')
+      }
+    } finally {
+      setSubmitting(false)
     }
-    setRegisteredUser(user)
-    setPassword('')
   }
 
-  const handleSignOut = () => {
-    try {
-      localStorage.removeItem(USER_STORAGE_KEY)
-    } catch {
-      // Ignore storage errors
-    }
-    setRegisteredUser(null)
+  const handleLogout = () => {
+    logoutSession()
+    setSession(null)
     setName('')
     setEmail('')
     setPassword('')
+    setError(null)
   }
 
-  if (registeredUser) {
+  if (session) {
     return (
       <div className="mx-auto max-w-md animate-fade-in-up py-6">
         <div className="rounded-3xl border border-[#2A9D8F]/35 bg-white p-8 text-center shadow-lg dark:border-[#2A9D8F]/30 dark:bg-slate-900">
@@ -108,11 +104,15 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
             <CheckCircle2 className="h-8 w-8" />
           </div>
           <h1 className="font-display mt-4 text-2xl font-bold text-[#14213D] dark:text-white">
-            Welcome to Playvia, {registeredUser.name}!
+            Signed in as {session.user.name}
           </h1>
-          <p className="mt-2 text-sm text-[#14213D]/70 dark:text-slate-400">
-            Your learner profile ({registeredUser.email}) is saved locally in your browser.
+          <p className="mt-1.5 text-sm text-[#14213D]/70 dark:text-slate-400">
+            {session.user.email}
           </p>
+          <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#2A9D8F]/10 px-3 py-1 text-[11px] font-bold text-[#2A9D8F]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Active encrypted session</span>
+          </div>
 
           <div className="mt-6 flex flex-col gap-2.5">
             <button
@@ -120,15 +120,16 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
               onClick={onComplete}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D95D39] to-[#FF6B4A] px-5 py-3 text-sm font-extrabold text-white shadow-md hover:brightness-110"
             >
-              <span>Enter Playvia Arena</span>
+              <span>Continue to Playvia Arena</span>
               <ArrowRight className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={handleSignOut}
-              className="cursor-pointer rounded-2xl border border-[#14213D]/12 px-5 py-2.5 text-xs font-bold text-[#14213D]/70 hover:bg-[#14213D]/5 dark:border-white/15 dark:text-slate-300"
+              onClick={handleLogout}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-red-300 bg-red-50 px-5 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
             >
-              Switch / Register Different Account
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Log Out Securely</span>
             </button>
           </div>
         </div>
@@ -149,29 +150,66 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
               <Landmark className="h-6 w-6" />
             </div>
             <h2 className="font-display mt-5 text-3xl font-bold leading-tight">
-              Join the Civic Arena.
+              {mode === 'login' ? 'Welcome back.' : 'Join the Civic Arena.'}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Create your free Playvia profile to track XP, unlock civic badges, and save your
-              simulation outcomes.
+              {mode === 'login'
+                ? 'Log in to pick up your XP, badges, and civic simulations right where you left off.'
+                : 'Create your free Playvia profile with salted SHA-256 password hashing.'}
             </p>
           </div>
 
           <div className="relative z-10 mt-8 flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-3.5 text-xs text-slate-300">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#2A9D8F]" />
-            <span>Demo registration — stored locally on your device. No external servers used.</span>
+            <span>
+              Passwords are salted &amp; hashed with Web Crypto SHA-256 — never stored in plain
+              text.
+            </span>
           </div>
         </div>
 
-        {/* Registration Form */}
+        {/* Auth Form */}
         <form onSubmit={handleSubmit} className="space-y-5 p-7 sm:p-9 md:col-span-7" noValidate>
-          <div>
-            <p className="text-xs font-extrabold tracking-[0.14em] text-[#D95D39] uppercase">
-              Create Account
-            </p>
-            <h1 className="font-display mt-1 text-2xl font-bold text-[#14213D] sm:text-3xl dark:text-white">
-              Register for Playvia
-            </h1>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-extrabold tracking-[0.14em] text-[#D95D39] uppercase">
+                {mode === 'login' ? 'Account Access' : 'Create Account'}
+              </p>
+              <h1 className="font-display mt-1 text-2xl font-bold text-[#14213D] sm:text-3xl dark:text-white">
+                {mode === 'login' ? 'Log In' : 'Sign Up'}
+              </h1>
+            </div>
+
+            <div className="inline-flex rounded-full border border-[#14213D]/10 bg-[#F7F5F0] p-1 dark:border-white/10 dark:bg-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login')
+                  setError(null)
+                }}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition ${
+                  mode === 'login'
+                    ? 'bg-[#14213D] text-white dark:bg-[#D95D39]'
+                    : 'text-[#14213D]/65 dark:text-slate-300'
+                }`}
+              >
+                Log In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('register')
+                  setError(null)
+                }}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition ${
+                  mode === 'register'
+                    ? 'bg-[#14213D] text-white dark:bg-[#D95D39]'
+                    : 'text-[#14213D]/65 dark:text-slate-300'
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
           </div>
 
           {error && (
@@ -180,32 +218,34 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
             </div>
           )}
 
-          {/* Full Name */}
-          <div>
-            <label
-              htmlFor="register-name"
-              className="mb-1.5 block text-xs font-bold text-[#14213D]/80 dark:text-slate-300"
-            >
-              Full Name
-            </label>
-            <div className="relative">
-              <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#14213D]/40 dark:text-slate-400" />
-              <input
-                id="register-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Aanya Sharma"
-                className="w-full rounded-2xl border border-[#14213D]/15 bg-[#F7F5F0]/70 py-3 pr-4 pl-10 text-sm text-[#14213D] placeholder:text-[#14213D]/40 focus:border-[#D95D39] focus:outline-none dark:border-white/10 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
-              />
+          {/* Full Name (Register only) */}
+          {mode === 'register' && (
+            <div>
+              <label
+                htmlFor="auth-name"
+                className="mb-1.5 block text-xs font-bold text-[#14213D]/80 dark:text-slate-300"
+              >
+                Full Name
+              </label>
+              <div className="relative">
+                <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#14213D]/40 dark:text-slate-400" />
+                <input
+                  id="auth-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Aanya Sharma"
+                  className="w-full rounded-2xl border border-[#14213D]/15 bg-[#F7F5F0]/70 py-3 pr-4 pl-10 text-sm text-[#14213D] placeholder:text-[#14213D]/40 focus:border-[#D95D39] focus:outline-none dark:border-white/10 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Email */}
           <div>
             <label
-              htmlFor="register-email"
+              htmlFor="auth-email"
               className="mb-1.5 block text-xs font-bold text-[#14213D]/80 dark:text-slate-300"
             >
               Email Address
@@ -213,7 +253,7 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
             <div className="relative">
               <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#14213D]/40 dark:text-slate-400" />
               <input
-                id="register-email"
+                id="auth-email"
                 type="email"
                 required
                 value={email}
@@ -227,7 +267,7 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
           {/* Password */}
           <div>
             <label
-              htmlFor="register-password"
+              htmlFor="auth-password"
               className="mb-1.5 block text-xs font-bold text-[#14213D]/80 dark:text-slate-300"
             >
               Password
@@ -235,7 +275,7 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
             <div className="relative">
               <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#14213D]/40 dark:text-slate-400" />
               <input
-                id="register-password"
+                id="auth-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
@@ -253,7 +293,7 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
               </button>
             </div>
 
-            {password.length > 0 && (
+            {mode === 'register' && password.length > 0 && (
               <div className="mt-2">
                 <div className="mb-1 flex justify-between text-[11px] font-bold">
                   <span className="text-[#14213D]/55 dark:text-slate-400">Password strength</span>
@@ -271,10 +311,20 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
 
           <button
             type="submit"
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D95D39] to-[#FF6B4A] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_10px_25px_-8px_rgba(217,93,57,0.65)] hover:brightness-110"
+            disabled={submitting}
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D95D39] to-[#FF6B4A] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_10px_25px_-8px_rgba(217,93,57,0.65)] hover:brightness-110 disabled:opacity-60"
           >
-            <span>Create Free Account</span>
-            <ArrowRight className="h-4 w-4" />
+            {mode === 'login' ? (
+              <>
+                <LogIn className="h-4 w-4" />
+                <span>{submitting ? 'Verifying...' : 'Log In'}</span>
+              </>
+            ) : (
+              <>
+                <span>{submitting ? 'Creating account...' : 'Create Free Account'}</span>
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
           </button>
         </form>
       </div>
