@@ -6,6 +6,7 @@ import { HomeView } from './components/HomeView'
 import { LearnView } from './components/LearnView'
 import { Navbar } from './components/Navbar'
 import { QuizzesView } from './components/QuizzesView'
+import { RegisterView } from './components/RegisterView'
 import { ScenariosView } from './components/ScenariosView'
 import { ProgressProvider } from './context/ProgressContext'
 import type { NavTab } from './types'
@@ -65,6 +66,9 @@ function PlayviaShell() {
         )}
         {activeTab === 'quizzes' && <QuizzesView />}
         {activeTab === 'glossary' && <GlossaryView />}
+        {activeTab === 'register' && (
+          <RegisterView onComplete={() => handleSelectTab('home')} />
+        )}
       </main>
 
       <footer className="border-t border-[#14213D]/10 bg-white/60 py-6 text-xs text-[#14213D]/60 dark:border-white/10 dark:bg-slate-900/50 dark:text-slate-400">

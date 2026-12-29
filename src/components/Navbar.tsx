@@ -9,6 +9,7 @@ import {
   Moon,
   Scale,
   Sun,
+  UserPlus,
 } from 'lucide-react'
 import { getCivicRank, useProgress } from '../context/ProgressContext'
 import type { NavTab } from '../types'
@@ -104,6 +105,15 @@ export function Navbar({ activeTab, onSelectTab, onOpenBadges }: NavbarProps) {
                   {unlockedBadges.length}
                 </span>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onSelectTab('register')}
+              className="hidden cursor-pointer items-center gap-1.5 rounded-full bg-[#D95D39] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#B94828] sm:flex"
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>Sign Up</span>
             </button>
 
             <button
