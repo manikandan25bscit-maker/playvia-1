@@ -68,6 +68,51 @@ const BRANCHES = [
   },
 ]
 
+const DAILY_CHALLENGES = [
+  {
+    prompt: 'Which tool lets citizens vote directly on a specific local bond or policy question?',
+    options: ['Ballot referendum', 'Executive veto', 'Judicial filibuster'],
+    correct: 0,
+    note: 'A referendum puts a policy or funding measure directly to voters on Election Day.',
+  },
+  {
+    prompt: 'Which branch of government holds the "power of the purse" to approve public budgets?',
+    options: ['Legislative branch', 'Judicial branch', 'Executive branch'],
+    correct: 0,
+    note: 'Legislatures control appropriations and oversee how executive agencies spend public funds.',
+  },
+  {
+    prompt: 'What is the smartest first step when a shocking political claim goes viral with no source?',
+    options: ['Check primary sources first', 'Repost asking if it is true', 'Trust the top comment'],
+    correct: 0,
+    note: 'Lateral reading — checking official primary sources — stops misinformation from spreading.',
+  },
+  {
+    prompt: 'What do local zoning rules primarily decide in a city or town?',
+    options: ['Where homes, shops & parks go', 'National income tax brackets', 'Supreme Court terms'],
+    correct: 0,
+    note: 'Zoning shapes land use, building heights, walkability, and green space in your neighborhood.',
+  },
+  {
+    prompt: 'What legal principle guarantees fair notice and an impartial hearing before penalties?',
+    options: ['Due process', 'Gerrymandering', 'Quorum'],
+    correct: 0,
+    note: 'Due process ensures the government follows transparent, fair rules for everyone.',
+  },
+  {
+    prompt: 'In ranked-choice voting, what happens if no candidate wins over 50% in round one?',
+    options: ['Lowest candidate’s votes transfer', 'Election is cancelled', 'Incumbent wins automatically'],
+    correct: 0,
+    note: 'Instant runoffs redistribute ballots to voters’ next choices until someone earns a majority.',
+  },
+  {
+    prompt: 'What is "participatory budgeting"?',
+    options: ['Residents vote on local spending', 'Secret bank auctions', 'Eliminating public hearings'],
+    correct: 0,
+    note: 'Participatory budgeting lets neighbors directly propose and vote on community projects.',
+  },
+]
+
 const ICON_MAP: Record<string, typeof BookOpen> = {
   FileText,
   Scale,
@@ -80,14 +125,10 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
   const { state, completeDailyChallenge } = useProgress()
   const rank = getCivicRank(state.xp)
   const [activeBranch, setActiveBranch] = useState(BRANCHES[0].id)
+  const [challengeIdx, setChallengeIdx] = useState(() => new Date().getDay() % DAILY_CHALLENGES.length)
   const [challengeAnswer, setChallengeAnswer] = useState<number | null>(null)
 
-  const dailyQuestion = {
-    prompt: 'Which tool lets citizens vote directly on a specific local bond or policy question?',
-    options: ['Ballot referendum', 'Executive veto', 'Judicial filibuster'],
-    correct: 0,
-    note: 'A referendum puts a policy or funding measure directly to voters on Election Day.',
-  }
+  const dailyQuestion = DAILY_CHALLENGES[challengeIdx]
 
   const branch = BRANCHES.find((b) => b.id === activeBranch) ?? BRANCHES[0]
   const BranchIcon = branch.icon
@@ -232,11 +273,23 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
             </div>
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-[#14213D]/60 dark:text-slate-400">
-            {challengeAnswer === null
-              ? 'Complete today’s bonus challenge to boost your XP bar.'
-              : dailyQuestion.note}
-          </p>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <p className="text-xs leading-relaxed text-[#14213D]/60 dark:text-slate-400">
+              {challengeAnswer === null
+                ? `Challenge ${challengeIdx + 1}/${DAILY_CHALLENGES.length} · Answer to earn XP.`
+                : dailyQuestion.note}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setChallengeIdx((i) => (i + 1) % DAILY_CHALLENGES.length)
+                setChallengeAnswer(null)
+              }}
+              className="shrink-0 cursor-pointer text-[11px] font-bold text-[#D95D39] hover:underline"
+            >
+              Next →
+            </button>
+          </div>
         </div>
       </section>
 
