@@ -5,6 +5,7 @@ import {
   Circle,
   Flame,
   Gamepad2,
+  Lock,
   Play,
   Target,
   Trophy,
@@ -321,6 +322,57 @@ export function DashboardView({
               )
             })}
           </div>
+        </div>
+      </div>
+      {/* Achievements & Badges Section */}
+      <div className="rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-slate-900">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-[#E9C46A]" />
+            <h2 className="font-display text-xl font-bold text-[#14213D] dark:text-white">
+              Achievements &amp; Badges
+            </h2>
+          </div>
+          <span className="rounded-full bg-[#E9C46A]/25 px-3 py-1 text-xs font-extrabold text-[#14213D] dark:text-[#E9C46A]">
+            {unlockedBadges.length} / {BADGE_DEFS.length} Unlocked
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {BADGE_DEFS.map((badge) => {
+            const unlocked = unlockedBadges.some((b) => b.id === badge.id)
+            return (
+              <div
+                key={badge.id}
+                className={`flex items-start gap-3 rounded-2xl border p-4 transition ${
+                  unlocked
+                    ? 'border-[#2A9D8F]/35 bg-[#2A9D8F]/8 shadow-xs dark:bg-[#2A9D8F]/12'
+                    : 'border-[#14213D]/10 bg-[#F7F5F0]/50 opacity-65 dark:border-white/5 dark:bg-slate-800/40'
+                }`}
+              >
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                    unlocked
+                      ? 'bg-[#2A9D8F] text-white'
+                      : 'bg-[#14213D]/10 text-[#14213D]/45 dark:bg-white/10 dark:text-slate-400'
+                  }`}
+                >
+                  {unlocked ? <Award className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate text-sm font-bold text-[#14213D] dark:text-white">
+                      {badge.title}
+                    </span>
+                    {unlocked && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2A9D8F]" />}
+                  </div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#14213D]/65 dark:text-slate-400">
+                    {badge.description}
+                  </p>
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
     </div>
