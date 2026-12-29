@@ -102,3 +102,26 @@
 .animate-fade-in-up {
   animation: fadeInUp 0.35s ease-out both;
 }
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+}
+
+.gaming-glow {
+  animation: pulseGlow 5s ease-in-out infinite;
+}
+
+.gaming-mesh {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}

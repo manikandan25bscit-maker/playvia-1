@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Building2,
   CheckCircle2,
   Clock,
   FileText,
   Flame,
+  Gamepad2,
   Gavel,
   HelpCircle,
   Landmark,
@@ -14,7 +16,10 @@ import {
   Scale,
   ShieldCheck,
   Sparkles,
+  Swords,
+  Trophy,
   Vote,
+  Zap,
 } from 'lucide-react'
 import { getCivicRank, useProgress } from '../context/ProgressContext'
 import { CIVIC_MODULES } from '../data/modules'
@@ -96,61 +101,102 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
 
   return (
     <div className="space-y-10 animate-fade-in-up">
-      {/* Hero Section */}
+      {/* Modern Gaming Hero Stage */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="relative overflow-hidden rounded-3xl bg-[#14213D] p-7 text-white shadow-lg sm:p-9 lg:col-span-8 dark:border dark:border-white/10 dark:bg-slate-900">
-          {/* Subtle decorative civic arch */}
-          <div className="pointer-events-none absolute -right-16 -bottom-20 h-64 w-64 rounded-full bg-[#2A9D8F]/20 blur-3xl" />
-          <div className="pointer-events-none absolute -top-12 right-12 h-40 w-40 rounded-full bg-[#D95D39]/25 blur-2xl" />
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0D1528] p-7 text-white shadow-2xl sm:p-10 lg:col-span-8">
+          {/* Neon Gaming Mesh & Ambient Glows */}
+          <div className="gaming-mesh pointer-events-none absolute inset-0 opacity-60" />
+          <div className="gaming-glow pointer-events-none absolute -top-24 -left-16 h-72 w-72 rounded-full bg-[#2A9D8F]/35 blur-3xl" />
+          <div className="gaming-glow pointer-events-none absolute -right-20 -bottom-24 h-80 w-80 rounded-full bg-[#D95D39]/35 blur-3xl" />
+          <div className="pointer-events-none absolute top-1/2 left-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E9C46A]/15 blur-3xl" />
 
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#E9C46A]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Interactive Civic Literacy</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#2A9D8F]/40 bg-[#2A9D8F]/15 px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#6EE7D8] uppercase">
+              <Gamepad2 className="h-3.5 w-3.5" />
+              <span>Season 1 · Civic Arena</span>
             </div>
 
-            <h1 className="font-display mt-4 text-3xl leading-[1.12] font-bold tracking-tight sm:text-5xl">
-              Learn how democracy works — by playing it.
+            <h1 className="font-display mt-5 text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              Level up your{' '}
+              <span className="bg-gradient-to-r from-[#E9C46A] via-[#F4A261] to-[#FF6B4A] bg-clip-text text-transparent">
+                civic power.
+              </span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
-              Step into city hall simulations, master how laws and elections work, test your
-              instincts with adaptive quizzes, and build lasting civic confidence in minutes a day.
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              Enter playable city hall quests, balance live budgets, battle viral rumors, earn XP
+              &amp; badges, and climb from <strong>Civic Observer</strong> to{' '}
+              <strong>Constitutional Scholar</strong>.
             </p>
 
+            {/* Primary Gaming CTA Bar */}
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => onSelectTab('scenarios')}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#D95D39] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#B94828]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-r from-[#D95D39] to-[#FF6B4A] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_10px_30px_-8px_rgba(217,93,57,0.75)] transition hover:-translate-y-0.5 hover:brightness-110"
               >
                 <Play className="h-4 w-4 fill-current" />
-                <span>Play a Civic Scenario</span>
+                <span>Play Now</span>
               </button>
               <button
                 type="button"
                 onClick={() => onSelectTab('learn')}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-3.5 text-sm font-bold text-white backdrop-blur-xs transition hover:border-[#E9C46A]/60 hover:bg-white/15"
               >
-                <span>Browse Learning Path</span>
+                <span>Explore Quests</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
+            </div>
+
+            {/* Live Player HUD Bar */}
+            <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-sm">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E9C46A] to-[#D95D39] font-extrabold text-[#14213D] shadow-sm">
+                  L{rank.level}
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                    {rank.title}
+                  </div>
+                  <div className="text-sm font-extrabold text-white">{state.xp} XP</div>
+                </div>
+              </div>
+
+              <div className="min-w-[140px] flex-1">
+                <div className="mb-1 flex justify-between text-[11px] font-bold text-slate-300">
+                  <span>XP Progress</span>
+                  <span className="text-[#E9C46A]">{rank.progressPct}%</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#2A9D8F] via-[#E9C46A] to-[#FF6B4A] transition-all duration-500"
+                    style={{ width: `${rank.progressPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 rounded-xl border border-[#FF6B4A]/30 bg-[#FF6B4A]/15 px-3 py-1.5 text-xs font-extrabold text-[#F4A261]">
+                <Flame className="h-4 w-4 fill-current" />
+                <span>{state.streak}d Streak</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Daily Civic Pulse Card */}
-        <div className="flex flex-col justify-between rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm lg:col-span-4 dark:border-white/10 dark:bg-slate-900">
+        {/* Daily Bonus Quest Card */}
+        <div className="flex flex-col justify-between rounded-3xl border border-[#14213D]/12 bg-white p-6 shadow-md lg:col-span-4 dark:border-[#E9C46A]/25 dark:bg-slate-900">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold tracking-[0.14em] text-[#D95D39] uppercase">
-                Daily Civic Spark
+              <span className="inline-flex items-center gap-1 text-xs font-extrabold tracking-[0.12em] text-[#D95D39] uppercase">
+                <Zap className="h-3.5 w-3.5 fill-current" />
+                Daily Side Quest
               </span>
-              <span className="rounded-full bg-[#E9C46A]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#14213D] dark:text-[#E9C46A]">
-                {state.dailyChallengeDone ? 'Done +40 XP' : '+40 XP'}
+              <span className="rounded-full bg-[#E9C46A]/35 px-2.5 py-0.5 text-[11px] font-extrabold text-[#14213D] dark:text-[#E9C46A]">
+                {state.dailyChallengeDone ? 'Cleared ✓' : '+40 XP'}
               </span>
             </div>
-            <p className="font-display mt-3 text-lg leading-snug font-semibold text-[#14213D] dark:text-white">
+            <p className="font-display mt-3 text-lg leading-snug font-bold text-[#14213D] dark:text-white">
               {dailyQuestion.prompt}
             </p>
 
@@ -159,11 +205,11 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
                 const picked = challengeAnswer === idx
                 const isCorrect = idx === dailyQuestion.correct
                 let style =
-                  'border-[#14213D]/12 bg-[#F7F5F0]/70 text-[#14213D] hover:border-[#D95D39]/50 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200'
+                  'border-[#14213D]/12 bg-[#F7F5F0]/80 text-[#14213D] hover:border-[#D95D39] dark:border-white/10 dark:bg-slate-800 dark:text-slate-200'
                 if (challengeAnswer !== null) {
                   if (isCorrect) {
                     style =
-                      'border-[#2A9D8F] bg-[#2A9D8F]/12 text-[#14213D] dark:text-white'
+                      'border-[#2A9D8F] bg-[#2A9D8F]/15 text-[#14213D] dark:text-white'
                   } else if (picked && !isCorrect) {
                     style =
                       'border-red-400 bg-red-50 text-red-900 dark:bg-red-500/15 dark:text-red-200'
@@ -174,7 +220,7 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
                     key={opt}
                     type="button"
                     onClick={() => handleDailyPick(idx)}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition ${style}`}
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition ${style}`}
                   >
                     <span>{opt}</span>
                     {challengeAnswer !== null && isCorrect && (
@@ -188,9 +234,97 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
 
           <p className="mt-3 text-xs leading-relaxed text-[#14213D]/60 dark:text-slate-400">
             {challengeAnswer === null
-              ? 'Answer today’s quick prompt to keep your learning momentum going.'
+              ? 'Complete today’s bonus challenge to boost your XP bar.'
               : dailyQuestion.note}
           </p>
+        </div>
+      </section>
+
+      {/* Game Modes Select Strip */}
+      <section>
+        <div className="mb-4 flex items-end justify-between">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-[0.14em] text-[#D95D39] uppercase">
+              <Swords className="h-3.5 w-3.5" />
+              <span>Choose Your Mode</span>
+            </p>
+            <h2 className="font-display mt-1 text-2xl font-bold text-[#14213D] dark:text-white">
+              Playvia Arena
+            </h2>
+          </div>
+          <span className="hidden text-xs font-semibold text-[#14213D]/55 sm:inline dark:text-slate-400">
+            4 ways to earn XP &amp; master civics
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <button
+            type="button"
+            onClick={() => onOpenScenario('town-budget-crunch')}
+            className="group cursor-pointer rounded-2xl border border-[#2A9D8F]/25 bg-gradient-to-br from-[#2A9D8F] to-[#1D6F65] p-5 text-left text-white shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <Scale className="h-6 w-6 text-[#E9C46A]" />
+              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                +160 XP
+              </span>
+            </div>
+            <div className="font-display mt-4 text-lg font-bold">Budget Sim</div>
+            <p className="mt-1 text-xs leading-relaxed text-white/85">
+              Allocate $100M across schools, parks, transit, and safety.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenScenario('community-park-debate')}
+            className="group cursor-pointer rounded-2xl border border-[#D95D39]/25 bg-gradient-to-br from-[#D95D39] to-[#A63D20] p-5 text-left text-white shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <Landmark className="h-6 w-6 text-[#E9C46A]" />
+              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                +180 XP
+              </span>
+            </div>
+            <div className="font-display mt-4 text-lg font-bold">Town Hall Quest</div>
+            <p className="mt-1 text-xs leading-relaxed text-white/85">
+              Mediate a 3-round neighborhood conflict with live meters.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectTab('quizzes')}
+            className="group cursor-pointer rounded-2xl border border-[#14213D]/25 bg-gradient-to-br from-[#14213D] to-[#273B66] p-5 text-left text-white shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <Trophy className="h-6 w-6 text-[#E9C46A]" />
+              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                Trivia Arena
+              </span>
+            </div>
+            <div className="font-display mt-4 text-lg font-bold">Quiz Showdown</div>
+            <p className="mt-1 text-xs leading-relaxed text-white/85">
+              Test your instincts across 5 civic topics with bonus XP.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectTab('glossary')}
+            className="group cursor-pointer rounded-2xl border border-[#E9C46A]/40 bg-gradient-to-br from-[#E9C46A] to-[#D4A23A] p-5 text-left text-[#14213D] shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <Award className="h-6 w-6 text-[#14213D]" />
+              <span className="rounded-full bg-[#14213D]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+                22 Cards
+              </span>
+            </div>
+            <div className="font-display mt-4 text-lg font-bold">Flashcard Deck</div>
+            <p className="mt-1 text-xs leading-relaxed text-[#14213D]/80">
+              Flip, bookmark, and master core democracy vocabulary.
+            </p>
+          </button>
         </div>
       </section>
 
@@ -228,13 +362,13 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
             onClick={() => onSelectTab('learn')}
             className="mt-1 cursor-pointer text-xs font-semibold text-[#D95D39] hover:underline"
           >
-            Continue learning →
+            Continue quests →
           </button>
         </div>
 
         <div className="rounded-2xl border border-[#14213D]/10 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-slate-900">
           <div className="text-xs font-semibold text-[#14213D]/55 dark:text-slate-400">
-            Simulations Played
+            Simulations Cleared
           </div>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className="font-display text-2xl font-bold text-[#14213D] dark:text-white">
@@ -255,7 +389,7 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
 
         <div className="rounded-2xl border border-[#14213D]/10 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-slate-900">
           <div className="text-xs font-semibold text-[#14213D]/55 dark:text-slate-400">
-            Current Streak
+            Active Streak
           </div>
           <div className="mt-1 flex items-center gap-1.5">
             <Flame className="h-5 w-5 fill-[#D95D39] text-[#D95D39]" />
@@ -268,7 +402,7 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
             onClick={() => onSelectTab('quizzes')}
             className="mt-1 cursor-pointer text-xs font-semibold text-[#14213D]/70 hover:underline dark:text-slate-300"
           >
-            Take a quick quiz →
+            Play trivia →
           </button>
         </div>
       </section>
@@ -277,8 +411,9 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
       <section className="rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm sm:p-7 dark:border-white/10 dark:bg-slate-900">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-bold tracking-[0.14em] text-[#2A9D8F] uppercase">
-              Interactive Primer
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-[#2A9D8F] uppercase">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Interactive Skill Tree</span>
             </p>
             <h2 className="font-display mt-1 text-2xl font-bold text-[#14213D] dark:text-white">
               Three Branches at a Glance
@@ -311,7 +446,10 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
               <BranchIcon className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-xs font-bold tracking-wider uppercase" style={{ color: branch.color }}>
+              <div
+                className="text-xs font-bold tracking-wider uppercase"
+                style={{ color: branch.color }}
+              >
                 {branch.tagline}
               </div>
               <h3 className="font-display text-xl font-bold text-[#14213D] dark:text-white">
@@ -348,7 +486,7 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
         <div className="mb-4 flex items-end justify-between">
           <div>
             <p className="text-xs font-bold tracking-[0.14em] text-[#D95D39] uppercase">
-              Structured Path
+              Campaign Path
             </p>
             <h2 className="font-display mt-1 text-2xl font-bold text-[#14213D] dark:text-white">
               Core Civic Modules
@@ -372,7 +510,7 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
                 key={mod.id}
                 type="button"
                 onClick={() => onOpenModule(mod.id)}
-                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#14213D]/10 bg-white p-5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-[#14213D]/25 hover:shadow-md dark:border-white/10 dark:bg-slate-900"
+                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#14213D]/10 bg-white p-5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-[#D95D39]/40 hover:shadow-md dark:border-white/10 dark:bg-slate-900"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -385,7 +523,7 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
                     {done ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#2A9D8F]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#2A9D8F]">
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        Done
+                        Cleared
                       </span>
                     ) : (
                       <span className="rounded-full bg-[#F7F5F0] px-2.5 py-0.5 text-[11px] font-bold text-[#14213D]/70 dark:bg-slate-800 dark:text-slate-300">
@@ -413,75 +551,24 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
         </div>
       </section>
 
-      {/* Featured Scenarios */}
-      <section>
-        <div className="mb-4 flex items-end justify-between">
-          <div>
-            <p className="text-xs font-bold tracking-[0.14em] text-[#2A9D8F] uppercase">
-              Learn by Deciding
-            </p>
-            <h2 className="font-display mt-1 text-2xl font-bold text-[#14213D] dark:text-white">
-              Playable Civic Simulations
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onSelectTab('scenarios')}
-            className="cursor-pointer text-sm font-semibold text-[#14213D]/75 transition hover:text-[#2A9D8F] dark:text-slate-300"
-          >
-            All scenarios →
-          </button>
+      {/* Quick Challenge Callout */}
+      <section className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-[#14213D]/10 bg-white p-6 shadow-sm sm:flex-row sm:items-center dark:border-white/10 dark:bg-slate-900">
+        <div>
+          <h3 className="font-display text-xl font-bold text-[#14213D] dark:text-white">
+            Ready to test your civic IQ?
+          </h3>
+          <p className="mt-1 text-sm text-[#14213D]/70 dark:text-slate-400">
+            Jump into a fast 6-question round and score 80%+ to unlock the Sharp Mind badge.
+          </p>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {CIVIC_SCENARIOS.slice(0, 2).map((sc) => {
-            const done = state.completedScenarios.includes(sc.id)
-            return (
-              <div
-                key={sc.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#14213D]/10 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-slate-900"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white"
-                      style={{ backgroundColor: sc.accent }}
-                    >
-                      {sc.role}
-                    </span>
-                    <span className="text-xs font-bold text-[#14213D]/55 dark:text-slate-400">
-                      {done ? 'Completed ✓' : `+${sc.xp} XP · ${sc.duration}`}
-                    </span>
-                  </div>
-                  <h3 className="font-display mt-3 text-xl font-bold text-[#14213D] dark:text-white">
-                    {sc.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#14213D]/70 dark:text-slate-400">
-                    {sc.tagline}
-                  </p>
-                </div>
-                <div className="mt-5 flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onOpenScenario(sc.id)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#14213D] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#D95D39] dark:bg-[#D95D39] dark:hover:bg-[#B94828]"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>{done ? 'Replay Simulation' : 'Start Simulation'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectTab('quizzes')}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#14213D]/65 hover:text-[#14213D] dark:text-slate-400 dark:hover:text-white"
-                  >
-                    <HelpCircle className="h-3.5 w-3.5" />
-                    <span>Or test knowledge</span>
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+        <button
+          type="button"
+          onClick={() => onSelectTab('quizzes')}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl bg-[#14213D] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#D95D39] dark:bg-[#D95D39]"
+        >
+          <HelpCircle className="h-4 w-4" />
+          <span>Start Trivia Round</span>
+        </button>
       </section>
     </div>
   )
