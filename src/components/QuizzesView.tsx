@@ -213,8 +213,13 @@ export function QuizzesView() {
                     <div className="text-sm font-bold text-[#14213D] dark:text-white">
                       {a.q.question}
                     </div>
+                    {!ok && (
+                      <div className="mt-1 text-xs font-semibold text-red-600 dark:text-red-400">
+                        Your answer: {a.q.options[a.picked]}
+                      </div>
+                    )}
                     <div className="mt-1 text-xs font-semibold text-[#2A9D8F]">
-                      Answer: {a.q.options[a.q.correctIndex]}
+                      Correct answer: {a.q.options[a.q.correctIndex]}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-[#14213D]/65 dark:text-slate-400">
                       {a.q.explanation}
