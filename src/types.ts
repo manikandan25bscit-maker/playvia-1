@@ -1,4 +1,4 @@
-export type NavTab = 'home' | 'learn' | 'scenarios' | 'quizzes' | 'glossary' | 'register'
+export type NavTab = 'home' | 'learn' | 'scenarios' | 'quizzes' | 'glossary' | 'register' | 'profile'
 
 export interface LessonStep {
   title: string

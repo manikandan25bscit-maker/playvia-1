@@ -122,9 +122,9 @@ export function Navbar({ activeTab, onSelectTab, onOpenBadges }: NavbarProps) {
               <div className="hidden items-center gap-1.5 sm:flex">
                 <button
                   type="button"
-                  onClick={() => onSelectTab('register')}
+                  onClick={() => onSelectTab('profile')}
                   className="cursor-pointer rounded-full border border-[#2A9D8F]/35 bg-[#2A9D8F]/10 px-3 py-1.5 text-xs font-bold text-[#1B6B61] hover:bg-[#2A9D8F]/20 dark:text-[#6EE7D8]"
-                  title={`Signed in as ${session.user.email}`}
+                  title="Open your user profile"
                 >
                   {session.user.name.split(' ')[0]}
                 </button>
@@ -142,14 +142,23 @@ export function Navbar({ activeTab, onSelectTab, onOpenBadges }: NavbarProps) {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => onSelectTab('register')}
-                className="hidden cursor-pointer items-center gap-1.5 rounded-full bg-[#D95D39] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#B94828] sm:flex"
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Log In</span>
-              </button>
+              <div className="hidden items-center gap-1.5 sm:flex">
+                <button
+                  type="button"
+                  onClick={() => onSelectTab('profile')}
+                  className="cursor-pointer rounded-full border border-[#14213D]/12 bg-white px-3 py-1.5 text-xs font-bold text-[#14213D] hover:bg-[#14213D]/5 dark:border-white/10 dark:bg-slate-900 dark:text-white"
+                >
+                  Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectTab('register')}
+                  className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[#D95D39] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#B94828]"
+                >
+                  <UserPlus className="h-3.5 w-3.5" />
+                  <span>Log In</span>
+                </button>
+              </div>
             )}
 
             <button
