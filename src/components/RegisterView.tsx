@@ -18,6 +18,7 @@ import {
   loginAccount,
   logoutSession,
   registerAccount,
+  resetPassword,
 } from '../utils/auth'
 import type { AuthSession } from '../utils/auth'
 
@@ -40,12 +41,13 @@ function getPasswordStrength(password: string): { label: string; color: string; 
 }
 
 export function RegisterView({ onComplete }: RegisterViewProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [session, setSession] = useState<AuthSession | null>(() => getCurrentSession())
 
@@ -54,6 +56,7 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
+    setSuccessMsg(null)
     const trimmedEmail = email.trim()
 
     if (mode === 'register' && name.trim().length < 2) {
@@ -71,6 +74,18 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
 
     setSubmitting(true)
     try {
+      if (mode === 'forgot') {
+        const res = await resetPassword(trimmedEmail, password)
+        if (!res.ok) {
+          setError(res.error)
+        } else {
+          setSuccessMsg('Password updated! You can now log in with your new password.')
+          setMode('login')
+          setPassword('')
+        }
+        return
+      }
+
       const result =
         mode === 'register'
           ? await registerAccount(name, trimmedEmail, password)
@@ -81,6 +96,7 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
       } else {
         setSession(result.session)
         setPassword('')
+        onComplete()
       }
     } finally {
       setSubmitting(false)
@@ -218,6 +234,12 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
             </div>
           )}
 
+          {successMsg && (
+            <div className="rounded-xl border border-[#2A9D8F]/40 bg-[#2A9D8F]/10 px-4 py-2.5 text-xs font-semibold text-[#1B6B61] dark:text-[#6EE7D8]">
+              {successMsg}
+            </div>
+          )}
+
           {/* Full Name (Register only) */}
           {mode === 'register' && (
             <div>
@@ -266,12 +288,28 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
 
           {/* Password */}
           <div>
-            <label
-              htmlFor="auth-password"
-              className="mb-1.5 block text-xs font-bold text-[#14213D]/80 dark:text-slate-300"
-            >
-              Password
-            </label>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label
+                htmlFor="auth-password"
+                className="block text-xs font-bold text-[#14213D]/80 dark:text-slate-300"
+              >
+                {mode === 'forgot' ? 'New Password' : 'Password'}
+              </label>
+              {mode === 'login' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('forgot')
+                    setError(null)
+                    setSuccessMsg(null)
+                    setPassword('')
+                  }}
+                  className="cursor-pointer text-xs font-bold text-[#D95D39] hover:underline"
+                >
+                  Forgot password?
+                </button>
+              )}
+            </div>
             <div className="relative">
               <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#14213D]/40 dark:text-slate-400" />
               <input
@@ -318,6 +356,11 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
               <>
                 <LogIn className="h-4 w-4" />
                 <span>{submitting ? 'Verifying...' : 'Log In'}</span>
+              </>
+            ) : mode === 'forgot' ? (
+              <>
+                <Lock className="h-4 w-4" />
+                <span>{submitting ? 'Updating...' : 'Reset Password'}</span>
               </>
             ) : (
               <>

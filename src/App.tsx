@@ -11,10 +11,13 @@ import { QuizzesView } from './components/QuizzesView'
 import { RegisterView } from './components/RegisterView'
 import { ScenariosView } from './components/ScenariosView'
 import { ProgressProvider } from './context/ProgressContext'
+import { getCurrentSession } from './utils/auth'
 import type { NavTab } from './types'
 
 function PlayviaShell() {
-  const [activeTab, setActiveTab] = useState<NavTab>('home')
+  const [activeTab, setActiveTab] = useState<NavTab>(() =>
+    getCurrentSession() ? 'home' : 'register',
+  )
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null)
   const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(null)
   const [badgesOpen, setBadgesOpen] = useState(false)

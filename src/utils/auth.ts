@@ -143,3 +143,23 @@ export async function loginAccount(
   const session = createSession(account)
   return { ok: true, session }
 }
+
+export async function resetPassword(
+  email: string,
+  newPassword: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const normalizedEmail = email.trim().toLowerCase()
+  const accounts = loadAccounts()
+  const idx = accounts.findIndex((a) => a.email === normalizedEmail)
+
+  if (idx === -1) {
+    return { ok: false, error: 'No account found with that email address.' }
+  }
+
+  const salt = generateSalt()
+  const passwordHash = await hashPassword(newPassword, salt)
+  const updated = [...accounts]
+  updated[idx] = { ...updated[idx], salt, passwordHash }
+  saveAccounts(updated)
+  return { ok: true }
+}
