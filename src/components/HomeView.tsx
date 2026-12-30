@@ -24,6 +24,7 @@ import {
 import { getCivicRank, useProgress } from '../context/ProgressContext'
 import { CIVIC_MODULES } from '../data/modules'
 import { CIVIC_SCENARIOS } from '../data/scenarios'
+import { getCurrentSession } from '../utils/auth'
 import type { NavTab } from '../types'
 
 interface HomeViewProps {
@@ -124,6 +125,8 @@ const ICON_MAP: Record<string, typeof BookOpen> = {
 export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeViewProps) {
   const { state, completeDailyChallenge } = useProgress()
   const rank = getCivicRank(state.xp)
+  const session = getCurrentSession()
+  const firstName = session?.user.name.split(' ')[0]
   const [activeBranch, setActiveBranch] = useState(BRANCHES[0].id)
   const [challengeIdx, setChallengeIdx] = useState(() => new Date().getDay() % DAILY_CHALLENGES.length)
   const [challengeAnswer, setChallengeAnswer] = useState<number | null>(null)
@@ -152,9 +155,16 @@ export function HomeView({ onSelectTab, onOpenModule, onOpenScenario }: HomeView
           <div className="pointer-events-none absolute top-1/2 left-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E9C46A]/15 blur-3xl" />
 
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#2A9D8F]/40 bg-[#2A9D8F]/15 px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#6EE7D8] uppercase">
-              <Gamepad2 className="h-3.5 w-3.5" />
-              <span>Season 1 · Civic Arena</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#2A9D8F]/40 bg-[#2A9D8F]/15 px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#6EE7D8] uppercase">
+                <Gamepad2 className="h-3.5 w-3.5" />
+                <span>Season 1 · Civic Arena</span>
+              </div>
+              {firstName && (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E9C46A]/35 bg-[#E9C46A]/15 px-3 py-1 text-xs font-bold text-[#E9C46A]">
+                  <span>Welcome back, {firstName}</span>
+                </div>
+              )}
             </div>
 
             <h1 className="font-display mt-5 text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-6xl">
