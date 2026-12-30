@@ -163,3 +163,22 @@ export async function resetPassword(
   saveAccounts(updated)
   return { ok: true }
 }
+
+export function loginWithGoogleDemo(name: string, email: string): AuthSession {
+  const normalizedEmail = email.trim().toLowerCase()
+  const accounts = loadAccounts()
+  let account = accounts.find((a) => a.email === normalizedEmail)
+
+  if (!account) {
+    account = {
+      name: name.trim() || 'Google Learner',
+      email: normalizedEmail,
+      createdAt: new Date().toISOString().slice(0, 10),
+      salt: 'google-oauth-demo',
+      passwordHash: 'google-oauth-managed',
+    }
+    saveAccounts([...accounts, account])
+  }
+
+  return createSession(account)
+}

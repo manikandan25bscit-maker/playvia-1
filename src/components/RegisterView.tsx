@@ -16,6 +16,7 @@ import {
 import {
   getCurrentSession,
   loginAccount,
+  loginWithGoogleDemo,
   logoutSession,
   registerAccount,
   resetPassword,
@@ -369,6 +370,36 @@ export function RegisterView({ onComplete }: RegisterViewProps) {
               </>
             )}
           </button>
+
+          {mode !== 'forgot' && (
+            <>
+              <div className="flex items-center gap-3 text-[11px] font-bold text-[#14213D]/40 uppercase dark:text-slate-500">
+                <div className="h-px flex-1 bg-[#14213D]/10 dark:bg-white/10" />
+                <span>or</span>
+                <div className="h-px flex-1 bg-[#14213D]/10 dark:bg-white/10" />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const gEmail = email.trim() || 'playvia.learner@gmail.com'
+                  const gName = name.trim() || 'Google Learner'
+                  const nextSession = loginWithGoogleDemo(gName, gEmail)
+                  setSession(nextSession)
+                  onComplete()
+                }}
+                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#14213D]/15 bg-white px-6 py-3 text-sm font-bold text-[#14213D] shadow-xs transition hover:bg-[#F7F5F0] dark:border-white/15 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#EA4335"
+                    d="M12 10.2v3.9h5.5c-.2 1.2-1.5 3.6-5.5 3.6-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 2.8 14.7 1.8 12 1.8 6.4 1.8 1.8 6.4 1.8 12S6.4 22.2 12 22.2c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"
+                  />
+                </svg>
+                <span>Continue with Google</span>
+              </button>
+            </>
+          )}
         </form>
       </div>
     </div>
